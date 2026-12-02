@@ -32,7 +32,7 @@ was blocked by a proxy in a cloud session), so setup failures got mixed up with 
 failures. The issue number also came late (once it even offered `#5`, which was a PR), it didn't
 create a branch, and it didn't commit the session log.
 
-v2 added a **preflight** step: ask for or create the issue, create the branch, check the tree is
+v2 added a preflight step: ask for or create the issue, create the branch, check the tree is
 clean, and get a green baseline before any code. It also adds a self-review before each commit,
 required 401/403 tests, and a rule to list out-of-scope findings without fixing them. In the
 US-04 run every v1 problem was fixed: it created issue #6 and branch
@@ -47,11 +47,11 @@ exactly what was missing, which I couldn't have predicted while writing it.
 
 ## 2. What did MCP integration enable that wasn't possible before?
 
-I used the **MongoDB MCP server** in read-only mode against a local Docker MongoDB. (My teammate
+I used the MongoDB MCP server in read-only mode against a local Docker MongoDB. (My teammate
 uses the Playwright MCP for P3, so I picked a different one, as the professor asked.)
 
 Our tests run on an in-memory MongoDB that is thrown away after each run. So before MCP, Claude
-could read our Mongoose models and tests, but couldn't see the **real** database. With MCP, one
+could read our Mongoose models and tests, but couldn't see the real database. With MCP, one
 prompt made Claude list the live collections and indexes and compare them with PRD §7. It
 confirmed that the unique email indexes on `mechanics` and `customers` and the unique compound
 `state + licensePlate` index on `vehicles` really exist. It also found the next gap: there is no
@@ -73,8 +73,4 @@ backend has run once. And one of the server's tools doesn't work outside Atlas.
   MCP after green to check that the story's indexes exist in a real database.
 - **Hooks:** a `PreToolUse` hook that blocks `git commit` unless `npm run lint` and `npm test`
   pass, so "run lint and tests before committing" is enforced, not just asked for.
-- **Sub-agent:** a read-only reviewer sub-agent that checks each diff against `CLAUDE.md` and the
-  PRD (invented endpoints, missing 401/403 tests, changed partner tests) before the green commit.
-- **More skills:** `/log-session` to write session logs for any task, and `/fix-finding` to turn
-  the out-of-scope findings from each run (such as `Mechanic.assignedRepairs` contradicting PRD
-  §7) into issues.
+
