@@ -50,7 +50,7 @@ Screenshots: `docs/hw5-rohan/screenshots/task1-*.png`.
 | (prevention) Missing auth tests on protected routes | Red step must cover 401 (no token) and 403 (wrong role) |
 
 **Tested on:** Task 2, US-04 Manage vehicles (issue #6), run locally in the Claude Code terminal.
-Log: `docs/sessions/<date>-us04-manage-vehicles.md` on `feature/6-us04-manage-vehicles`.
+Log: `docs/sessions/2026-12-01-us04-manage-vehicles.md`.
 Screenshots: `docs/hw5-rohan/screenshots/task2-*.png`.
 
 **Result: did v2 fix the v1 problems?**
