@@ -49,6 +49,31 @@ Screenshots: `docs/hw5-rohan/screenshots/task1-*.png`.
 | (prevention) Possible invented endpoints in US-04 | Plan step: endpoints exactly as PRD §8, no extra ones |
 | (prevention) Missing auth tests on protected routes | Red step must cover 401 (no token) and 403 (wrong role) |
 
-**Tested on:** Task 2, US-04 Manage vehicles. Log: `docs/sessions/<date>-us04-manage-vehicles.md`
+**Tested on:** Task 2, US-04 Manage vehicles (issue #6), run locally in the Claude Code terminal.
+Log: `docs/sessions/<date>-us04-manage-vehicles.md` on `feature/6-us04-manage-vehicles`.
+Screenshots: `docs/hw5-rohan/screenshots/task2-*.png`.
 
-**Result:** <fill in after Task 2: did the v2 changes fix the v1 problems? Anything left for v3?>
+**Result: did v2 fix the v1 problems?**
+
+| v1 problem | What happened in the v2 run |
+| --- | --- |
+| 1. No baseline check | Preflight reported "tree clean, on master, baseline green (5 suites, 35 tests)" before any code. Earlier, the same check refused to start US-04 while the US-02 Customer model was unmerged. |
+| 2. Issue number late | Asked first, with "Create issue now" recommended; it created issue #6 itself. |
+| 3. No branch | Created `feature/6-us04-manage-vehicles` itself. |
+| 4. Log not committed | Four commits: plan `be70e35`, red `0c0000c`, green `a4347fb`, log `ed0f7b9`. |
+| 5. No self-review | The review caught a red test passing for the wrong reason ("unknown vehicle returns 404" passed because the route was missing); it now also checks the "Vehicle not found" message. It also found that the duplicate-plate rule depended on an index that might not exist yet and made the service wait for it. |
+| 6. Out-of-scope findings by luck | Listed three and fixed none: `Mechanic.assignedRepairs` vs PRD §7, the error handler turning Mongoose cast/validation errors into 500s, and CLAUDE.md calling working commands "planned". |
+| Invented endpoints | Only `POST /api/vehicles` and `PATCH /api/vehicles/:vehicleId`. |
+| 401/403 tests | Both routes tested with no token (401) and a customer token (403). |
+
+Numbers: 35 → 107 tests passing, lint and Prettier clean, services at 98.6% line coverage, new auth
+middleware at 100%.
+
+**Left for v3:**
+
+- Preflight should also check that the story's dependencies are merged (it did this on its own
+  for US-04; make it a rule).
+- Optional finish step: push and open a PR with `Closes #<issue>` when the user asks, using the
+  repo's PR format.
+- After green, check the real database indexes with the MongoDB MCP server (unit tests use an
+  in-memory database, so they can't prove the index exists in a real one).
