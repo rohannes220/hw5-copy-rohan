@@ -146,9 +146,11 @@ These are planned endpoints. All customer data access must be scoped on the serv
 | POST | `/api/customers` | Create a customer and customer account | Mechanic |
 | GET | `/api/customers/:customerId` | View a customer | Mechanic |
 | PATCH | `/api/customers/:customerId` | Edit a customer | Mechanic |
+| GET | `/api/vehicles` | List vehicles | Mechanic |
 | POST | `/api/vehicles` | Create a vehicle and link it to a customer | Mechanic |
 | PATCH | `/api/vehicles/:vehicleId` | Edit a vehicle or its customer link | Mechanic |
 | GET | `/api/me/vehicles` | View the authenticated customer's vehicles; server filters by own customer ID | Customer (own data only) |
+| GET | `/api/me/vehicles/:vehicleId` | View one of the authenticated customer's vehicles; server verifies ownership | Customer (own data only) |
 | POST | `/api/repairs` | Create a repair | Mechanic |
 | PATCH | `/api/repairs/:repairId` | Update a repair | Mechanic |
 | GET | `/api/me/repairs` | View the authenticated customer's repairs; server filters by own customer ID | Customer (own data only) |
@@ -187,4 +189,7 @@ Use TDD with a red-green-refactor cycle: write a failing test, implement the sma
 ## 12. Open Questions
 
 - Do mechanics need an admin/manager role to create other mechanics?
-- How is a customer account linked when a mechanic creates it (for example, is a temporary password used)?
+
+### Resolved
+
+- **How does a new customer account get its password?** The mechanic sets a temporary password when creating the customer account. It is stored only as a bcrypt hash, and customers are not forced to change it.
