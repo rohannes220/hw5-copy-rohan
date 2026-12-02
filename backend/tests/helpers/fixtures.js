@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
+import { signAccessToken } from '../../src/utils/jwt.js';
 
 // Low cost factor keeps tests fast; production cost is set in the service.
 const TEST_BCRYPT_ROUNDS = 4;
@@ -41,5 +42,27 @@ export async function createCustomer(overrides = {}) {
     ...fields,
   };
   const { insertedId } = await mongoose.connection.collection('customers').insertOne(doc);
+  return { ...doc, _id: insertedId };
+}
+
+// Signs a token for a fixture document, as the login services would.
+export function tokenFor(doc) {
+  return signAccessToken({ sub: doc._id.toString(), role: doc.role });
+}
+
+// Valid request body for creating a vehicle; callers add `owner`.
+export const vehicleInput = {
+  make: 'Toyota',
+  model: 'Camry',
+  year: 2018,
+  color: 'Blue',
+  state: 'MA',
+  licensePlate: 'ABC 123',
+};
+
+// Inserts directly into the collection so fixtures don't depend on the model under test.
+export async function createVehicle(owner, overrides = {}) {
+  const doc = { ...vehicleInput, owner: owner._id, ...overrides };
+  const { insertedId } = await mongoose.connection.collection('vehicles').insertOne(doc);
   return { ...doc, _id: insertedId };
 }

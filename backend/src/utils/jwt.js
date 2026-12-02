@@ -8,3 +8,8 @@ export function signAccessToken({ sub, role }) {
     expiresIn: env.jwtExpiresIn,
   });
 }
+
+// Verifies a token's signature and expiry; throws if either check fails.
+export function verifyAccessToken(token) {
+  return jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] });
+}
