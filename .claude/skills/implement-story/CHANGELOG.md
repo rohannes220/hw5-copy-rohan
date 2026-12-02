@@ -1,6 +1,8 @@
 # /implement-story changelog
 
-`SKILL.md` is always the current version. Older versions are kept in `versions/`.
+`SKILL.md` is the live skill file (Claude Code only loads a file with that exact name) and is
+identical to the latest version. Every version is also kept in `versions/`: `v1.md` (used for
+Task 1, US-02) and `v2.md` (used for Task 2, US-04).
 
 ## v1 (`versions/v1.md`)
 
@@ -36,7 +38,7 @@ Screenshots: `docs/hw5-rohan/screenshots/task1-*.png`.
 6. **Out-of-scope findings were luck, not a rule.** v1 happened to report the Mechanic model
    problem; nothing in the skill required it.
 
-## v2 (`SKILL.md`)
+## v2 (`versions/v2.md`, same as `SKILL.md`)
 
 | Problem seen in v1 run | Change in v2 |
 | --- | --- |
