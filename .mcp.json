@@ -3,9 +3,13 @@
     "mongodb": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "mongodb-mcp-server@latest", "--readOnly"],
+      "args": [
+        "-y",
+        "mongodb-mcp-server@latest",
+        "--readOnly"
+      ],
       "env": {
-        "MDB_MCP_CONNECTION_STRING": "${MDB_MCP_CONNECTION_STRING:-mongodb://localhost:27017/autotrack}"
+        "MDB_MCP_CONNECTION_STRING": "mongodb://localhost:27017/autotrack"
       }
     }
   }
