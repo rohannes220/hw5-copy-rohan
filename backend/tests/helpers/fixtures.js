@@ -24,3 +24,22 @@ export async function createMechanic(overrides = {}) {
   const { insertedId } = await mongoose.connection.collection('mechanics').insertOne(doc);
   return { ...doc, _id: insertedId };
 }
+
+export const customerCredentials = {
+  email: 'jordan.lee@example.test',
+  password: 'customer-secret-pass',
+};
+
+// Customers are created by mechanics (US-03); tests insert them directly.
+export async function createCustomer(overrides = {}) {
+  const { password = customerCredentials.password, ...fields } = overrides;
+  const doc = {
+    name: 'Jordan Lee',
+    email: customerCredentials.email,
+    passwordHash: await bcrypt.hash(password, TEST_BCRYPT_ROUNDS),
+    role: 'customer',
+    ...fields,
+  };
+  const { insertedId } = await mongoose.connection.collection('customers').insertOne(doc);
+  return { ...doc, _id: insertedId };
+}
