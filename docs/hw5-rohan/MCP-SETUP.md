@@ -1,31 +1,47 @@
-# MCP setup: Playwright MCP
+# MCP setup: MongoDB MCP server
 
 ## What it is and why
 
-The [Playwright MCP server](https://github.com/microsoft/playwright-mcp) lets Claude Code open
-a real browser, click, type, read the page and take screenshots. For AutoTrack this means
-Claude can check a feature in the running app (for example the login page), not only in unit
-tests, and turn what it did into a Playwright E2E test in `e2e/`.
+The [MongoDB MCP server](https://github.com/mongodb-js/mongodb-mcp-server) lets Claude Code
+connect to a MongoDB database and list databases, collections and indexes, read a
+collection's schema, and run `find`, `count` and `aggregate` queries.
+
+AutoTrack stores everything in MongoDB through Mongoose, so this lets Claude check the real
+database instead of only the code and the in-memory test database. For example, it can confirm
+that the unique indexes from the PRD exist and that passwords are stored as bcrypt hashes.
+
+(The Playwright MCP is used by the team for P3, so this HW5 uses a different server, as the
+instructor asked.)
+
+**Safety:** the server runs with `--readOnly`, so Claude can read but not insert, update or drop
+anything. It points at a **local development database only**, never a shared or production
+one. No real connection string is committed: `.mcp.json` reads `MDB_MCP_CONNECTION_STRING` from
+your shell and falls back to the local URI from `backend/.env.example`.
 
 ## Setup (how to reproduce)
 
-Requirements: Node 20+, Claude Code installed, this repository cloned.
+Requirements: Node 20+, Docker (or a local MongoDB install), Claude Code, this repository.
 
-1. From the repository root, add the server at project scope (this writes `.mcp.json`, which
-   is committed):
+1. Start a local MongoDB:
 
    ```bash
-   claude mcp add playwright --scope project -- npx @playwright/mcp@latest
+   docker run -d --name autotrack-mongo -p 27017:27017 mongo:7
    ```
 
-2. Check that it is registered:
+2. Add the MCP server at project scope (this writes `.mcp.json`, which is committed):
+
+   ```bash
+   claude mcp add mongodb --scope project -e MDB_MCP_CONNECTION_STRING=mongodb://localhost:27017/autotrack -- npx -y mongodb-mcp-server@latest --readOnly
+   ```
+
+3. Check that it is registered:
 
    ```bash
    claude mcp list
    ```
 
-3. Start Claude Code in the repo, approve the project MCP server when asked, and run `/mcp`.
-   `playwright` should show as connected.
+4. Start Claude Code in the repo, approve the project MCP server when asked, and run `/mcp`.
+   `mongodb` should show as connected.
 
 Paste your real `claude mcp list` output and a `/mcp` screenshot here:
 
@@ -35,22 +51,28 @@ Paste your real `claude mcp list` output and a `/mcp` screenshot here:
 
 ## Demo task
 
-**Task:** <e.g. "Start the app, open the mechanic login page, log in with a seeded mechanic,
-try a wrong password, take screenshots, and write e2e/mechanic-login.spec.js for the flow.">
+**Task:** after the skill has built US-02 (Customer) and US-04 (Vehicle), start the backend
+against the local database (`npm run dev -w backend`, with `MONGODB_URI` pointing at it) so
+Mongoose creates the collections and indexes. Then ask Claude to use the MongoDB MCP to check
+that the database matches the PRD (§7 Data Model).
 
 **Prompt used:**
 
 ```text
-<your prompt>
+Use the mongodb MCP server on the autotrack database. List the collections and the indexes on
+each. Check them against docs/PRD.md §7: mechanic and customer emails must be unique, and
+vehicles must have a unique compound index on state + licensePlate. Report anything missing
+or different, and don't change the database.
 ```
 
-**What happened:** <steps Claude took with the browser tools, what it found, what it produced>
+**What happened:** <which MCP tools Claude called (names as shown in the session), what it found, and
+anything that didn't match the PRD>
 
-**Evidence:** `screenshots/mcp-*.png`, session log `docs/sessions/<date>-mcp-playwright.md`
+**Evidence:** `screenshots/mcp-*.png`, session log `docs/sessions/<date>-mcp-mongodb.md`
 
 ## What it enables
 
-- <what Claude could do with the browser that it could not do before>
+- <what Claude could check in the real database that tests and code reading couldn't show>
 - <...>
 
 ## Problems and notes

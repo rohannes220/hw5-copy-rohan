@@ -11,8 +11,8 @@ Target: 1–2 pages. Use concrete examples from the session logs and the changel
 
 ## 2. What did MCP integration enable that wasn't possible before?
 
-- <what Claude could check in the real browser>
-- <what it produced from that, e.g. an E2E test>
+- <what Claude could check in the real MongoDB database (collections, indexes, stored data)>
+- <what it found, e.g. a missing or wrong index compared with PRD §7>
 - Limits: <what didn't work well>
 
 ## 3. What would I build next?
